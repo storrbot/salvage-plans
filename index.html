@@ -2,146 +2,374 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Salvage: what's being built</title>
 <meta name="description" content="What is planned, being built and fixed in Salvage, a survival game on ruined islands.">
+<meta name="theme-color" content="#bdb3a4">
+<meta property="og:title" content="Salvage">
+<meta property="og:description" content="A survival game on ruined islands, and what is being built right now.">
+<meta property="og:image" content="https://storrbot.github.io/salvage-plans/media/0.8.2/skyline.jpg">
+<link rel="preload" href="fonts/barlow-condensed-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family: "Barlow Condensed"; src: url(fonts/barlow-condensed-latin-900-italic.woff2); font-weight: 900; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Barlow Condensed"; src: url(fonts/barlow-condensed-latin-700-normal.woff2); font-weight: 700; font-display: swap; }
+  @font-face { font-family: Barlow; src: url(fonts/barlow-latin-500-normal.woff2); font-weight: 500; font-display: swap; }
   :root {
-    --ground: #1a201e; --plate: #232b28; --edge: #35413c; --text: #ebe8dd; --quiet: #a3aea7;
-    --rust: #ec7a43; --moss: #a5bd6e; --sign: #e9c46a;
+    --sky: #bdb3a4; --ink: #22201d; --quiet: #4a433a; --hoodie: #e07a2f; --tape: #d9c23a; --slab: #d8d0c2; --asphalt: #48443f; --bone: #efe8da; --wall: #8d8474;
+    --stripes: repeating-linear-gradient(-45deg, var(--ink) 0 5px, var(--tape) 5px 10px);
+    --cut: polygon(0 5px, 38% 0, 100% 7px, 99.2% 97%, 61% 100%, .8% 98%);
+    --side: 16px;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--ground); color: var(--text); font: 17px/1.55 system-ui, sans-serif; }
-  .wrap { max-width: 860px; margin: 0 auto; padding-inline: 20px; }
-  h1, h2, .version { font-family: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 800; line-height: 1.05; text-wrap: balance; }
-  header { padding-block: 48px 28px; }
-  h1 { font-size: clamp(44px, 11vw, 84px); margin: 0; text-transform: uppercase; color: var(--rust); }
-  header p { margin: 12px 0 0; max-width: 56ch; color: var(--quiet); }
-  #live { display: flex; gap: 10px; align-items: baseline; margin-top: 20px; color: var(--text); }
-  #live[hidden] { display: none; }
-  #live::before { content: ""; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--quiet); }
-  #live.working::before { background: var(--moss); }
-  #live.limit::before { background: var(--sign); }
-  #live.asking::before, #live.stopped::before, #live.stalled::before { background: var(--rust); }
-  #live small { display: block; color: var(--quiet); font-size: 15px; }
-  .bar { position: sticky; top: 0; z-index: 1; background: var(--ground); border-bottom: 2px solid var(--edge); }
-  .bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-  nav { display: flex; gap: 20px; overflow-x: auto; }
-  nav a { color: var(--quiet); text-decoration: none; padding: 12px 0; white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -2px; }
-  nav a:hover { color: var(--text); }
-  nav a[aria-current] { color: var(--text); border-color: var(--rust); }
-  input { flex: 1 1 180px; min-width: 0; margin: 8px 0; padding: 8px 12px; font: inherit; color: inherit; background: var(--plate); border: 1px solid var(--edge); border-radius: 4px; }
-  input::placeholder { color: var(--quiet); }
-  :focus-visible { outline: 2px solid var(--sign); outline-offset: 2px; }
-  main { padding-block: 36px 64px; min-height: 60vh; }
-  section { margin-bottom: 48px; }
-  h2 { font-size: 34px; margin: 0; }
-  h2 + p { margin: 6px 0 0; color: var(--quiet); max-width: 60ch; }
-  .version { color: var(--sign); font-size: 20px; margin: 0 0 4px; font-variant-numeric: tabular-nums; }
-  .cells { display: flex; gap: 3px; margin: 22px 0 8px; }
-  .cells i { flex: 1; height: 22px; background: var(--edge); border-radius: 2px; }
-  .cells .done { background: var(--moss); }
-  .cells .running { background: var(--sign); animation: work 1.6s ease-in-out infinite alternate; }
-  @keyframes work { to { opacity: .45; } }
-  @media (prefers-reduced-motion: reduce) { .cells .running { animation: none; } }
-  .clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
-  figure { margin: 0; }
-  video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--plate); border-radius: 4px; }
-  figcaption { margin-top: 6px; color: var(--quiet); font-size: 15px; }
-  .feed li { grid-template-columns: 5.5em 1fr; padding: 8px 0; }
+  [hidden] { display: none !important; }
+  html { background: var(--sky); -webkit-text-size-adjust: 100%; }
+  body { margin: 0 auto; max-width: 1440px; background: var(--sky); color: var(--ink); font: 500 17px/1.47 Barlow, system-ui, sans-serif; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  h1, h2 { font: italic 900 1em/.9 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; margin: 0; text-wrap: balance; }
+  h2 { font-size: 40px; }
+  p { margin: 0; }
+  a { color: inherit; text-underline-offset: 3px; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .ink :focus-visible, .play:focus-visible { outline-color: var(--tape); }
+  .cond { font: 700 18px/1.2 "Barlow Condensed", "Arial Narrow", sans-serif; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* title and search */
+  header { position: relative; }
+  h1, #find { position: relative; z-index: 2; }
+  h1 { font-size: 44px; padding: 14px var(--side) 0; }
+  h1 a { text-decoration: none; }
+  .home h1 { font-size: clamp(80px, 25vw, 120px); line-height: .86; letter-spacing: -.01em; padding: 16px 12px 0; }
+  #find { position: absolute; top: 8px; z-index: 3; right: 8px; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; }
+  .home #find { top: 4px; }
+  #find svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3.5; }
+  .home h1 { margin-top: 30px; }
+  #search { display: none; width: calc(100% - 2 * var(--side)); min-height: 44px; margin: 12px var(--side) 0; padding: 8px 14px; background: var(--slab); border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; appearance: none; }
+  #search::placeholder { color: var(--quiet); opacity: 1; }
+  .searching #search { display: block; }
+
+  /* menu */
+  nav { position: fixed; z-index: 5; inset: auto 0 0; display: flex; background: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+  nav a { flex: 1; color: var(--bone); text-align: center; text-decoration: none; line-height: 60px; }
+  nav a[aria-current] { background: var(--hoodie); color: var(--ink); }
+
+  /* hero: the film melts into the sky of the page */
+  .film { position: relative; height: 388px; margin-top: -22px; overflow: hidden; background: var(--wall); -webkit-mask: linear-gradient(transparent, #000 48px); mask: linear-gradient(transparent, #000 48px); }
+  .film video { position: absolute; height: 132%; top: -9%; left: 50%; transform: translateX(-46%); }
+  .hero { position: relative; }
+  .hero .play { position: absolute; z-index: 1; right: 12px; top: 250px; width: 44px; height: 44px; }
+
+  /* signs: the only things with a background */
+  .sign { position: relative; z-index: 1; display: block; margin: -54px 12px 0; padding: 16px 20px 18px; background: var(--hoodie); clip-path: var(--cut); text-decoration: none; }
+  .sign.tape { background: var(--tape); }
+  .sign.slab { background: var(--slab); }
+  .sign::before, .sign::after { content: ""; position: absolute; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+  .sign::before { left: 8px; } .sign::after { right: 10px; }
+  .sign h2 { font-size: 36px; margin: 4px 0 12px; }
+  .sign p + p { margin-top: 4px; }
+  .sign.line { margin: 12px var(--side) 0; padding: 12px 24px 13px 22px; }
+
+  /* boards: one per piece of work */
+  .boards { display: flex; gap: 3px; height: 20px; margin: 0 0 10px; }
+  .boards i { flex: 1; border: 2px dashed var(--ink); }
+  .boards .done { background: var(--ink); border: 0; }
+  .boards .running { background: var(--stripes); border: 0; background-size: 200% 100%; }
+
+  main { display: block; }
+  section { padding: 40px var(--side) 0; }
+  section > h2 + p { margin-top: 8px; max-width: 60ch; }
+  .tab { font-size: 56px; }
+  ul { list-style: none; margin: 16px 0 0; padding: 0; border-bottom: 2px solid var(--asphalt); }
+  li { padding: 12px 0 13px; border-top: 2px solid var(--asphalt); }
+  li strong { display: block; font: 700 20px/1.2 "Barlow Condensed", "Arial Narrow", sans-serif; }
+  li em { display: block; font-style: normal; color: var(--quiet); }
+  li span { display: block; max-width: 62ch; }
+  li small { font: 700 17px/1.3 "Barlow Condensed", sans-serif; color: var(--quiet); }
+  .state { display: flex; align-items: center; gap: 8px; }
+  .state::before { content: ""; flex: none; width: 22px; height: 12px; border: 2px dashed var(--ink); }
+  .state.done::before { background: var(--ink); border: 0; }
+  .state.building::before { background: var(--stripes); border: 0; }
+  .feed li { display: grid; grid-template-columns: 4.9em 1fr; gap: 8px; padding: 8px 0; }
   .feed time { color: var(--quiet); font-variant-numeric: tabular-nums; }
-  .feed span { grid-column: 2; color: var(--text); }
-  .note { color: var(--quiet); margin: 0; }
-  ul { list-style: none; margin: 20px 0 0; padding: 0; }
-  li { padding: 14px 0; border-top: 1px solid var(--edge); display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; }
-  li strong { font-size: 18px; }
-  li span { grid-column: 1; color: var(--quiet); max-width: 62ch; }
-  li em { grid-column: 2; grid-row: 1; font-style: normal; font-size: 15px; color: var(--quiet); white-space: nowrap; }
-  li em.done { color: var(--moss); } li em.building { color: var(--sign); } li em.open { color: var(--rust); }
-  .button { display: inline-block; margin-top: 20px; padding: 10px 18px; background: var(--rust); color: #1a1208; font-weight: 600; text-decoration: none; border-radius: 4px; }
-  .button:hover { background: #f58e5b; }
-  a { color: var(--sign); }
-  footer { border-top: 1px solid var(--edge); padding: 20px 0 40px; color: var(--quiet); font-size: 15px; }
-  @media (max-width: 560px) {
-    header { padding-block: 32px 20px; }
-    nav { gap: 16px; }
-    li:not(.feed li) { grid-template-columns: 1fr; }
-    li em { grid-column: 1; grid-row: auto; white-space: normal; }
+  .feed li span { overflow-wrap: anywhere; }
+  .more { display: block; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font: 700 20px/44px "Barlow Condensed", sans-serif; }
+
+  /* usage, like the health bar of the game */
+  .health { position: relative; height: 30px; margin-top: 10px; background: var(--slab); }
+  .health i { position: absolute; inset: 0 auto 0 0; background: var(--hoodie); }
+  .health b { position: absolute; left: 10px; line-height: 30px; font: 700 18px/30px "Barlow Condensed", sans-serif; white-space: nowrap; }
+  .health + p { color: var(--quiet); font-size: 16px; }
+
+  /* clips */
+  .clips { display: grid; gap: 20px; margin-top: 16px; }
+  .strip { display: flex; gap: 12px; margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--side); }
+  .strip figure { flex: none; width: 300px; scroll-snap-align: start; }
+  figure { margin: 0; min-width: 0; }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--wall); }
+  .frame img, .frame video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  figcaption { margin-top: 6px; color: var(--quiet); font-size: 16px; line-height: 1.35; }
+  .play { display: block; padding: 0; border: 0; background: var(--ink); cursor: pointer; }
+  .play svg { display: block; width: 50%; height: 50%; margin: auto; fill: var(--bone); }
+  .frame .play { position: absolute; inset: 0; width: 100%; height: 100%; background: none; }
+  .frame .play span { position: absolute; left: 0; bottom: 0; width: 56px; height: 56px; display: grid; background: var(--ink); }
+
+  /* the tower: every release is a floor */
+  .floor { display: flex; align-items: flex-end; height: 44px; text-decoration: none; }
+  .floor b { flex: none; width: 62px; font: 700 18px/40px "Barlow Condensed", sans-serif; }
+  .floor svg { display: block; flex: none; }
+  .floor.now b { background: var(--hoodie); padding-left: 6px; }
+  .floor:hover b { text-decoration: underline; }
+  .tower .older { display: block; line-height: 44px; }
+  aside { display: none; }
+  .small { padding: 24px var(--side) 0; }
+  .small .floor { height: 30px; }
+  .small .floor b { line-height: 30px; }
+  .small .floor svg { width: 164px; height: 30px; }
+  .release { display: grid; grid-template-columns: 20px 1fr; padding: 0 var(--side) 0 12px; scroll-margin-top: 12px; }
+  .release > div { border-bottom: 10px solid var(--ink); padding: 24px 0 26px; min-width: 0; }
+  .release > div:first-child { border-left: 8px solid var(--asphalt); }
+  .release:nth-child(3n) > div:first-child { border-left-style: dashed; }
+  .release.plan > div { border-bottom: 2px dashed var(--asphalt); }
+  .release.plan > div:first-child { border-left: 2px dashed var(--asphalt); }
+  .release h2 { font-size: 40px; margin: 4px 0 8px; }
+  .tab + .release, .first { margin-top: 20px; }
+  details ul { margin-top: 4px; }
+  summary { min-height: 44px; margin-top: 8px; cursor: pointer; font: 700 20px/44px "Barlow Condensed", sans-serif; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; display: inline-block; margin-right: 10px; border: 7px solid transparent; border-left: 11px solid; border-right: 0; } [open] > summary::before { transform: rotate(90deg); }
+
+  /* drawings */
+  .drawn li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+  .drawn svg { width: 44px; height: 44px; }
+  .points li { grid-template-columns: 64px 1fr; align-items: center; }
+  .points svg { width: 64px; height: 64px; }
+  .pitch { font-size: 28px; line-height: 1.3; max-width: 26em; margin-top: 16px !important; }
+  .button { display: inline-block; margin-top: 20px; padding: 14px 24px 15px; background: var(--hoodie); clip-path: var(--cut); text-decoration: none; font: 700 22px/1.1 "Barlow Condensed", sans-serif; }
+  mark { background: var(--tape); color: inherit; }
+  footer { padding: 48px var(--side) 32px; color: var(--quiet); font-size: 16px; }
+
+  @media (min-width: 620px) { .clips:not(.strip) { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); } }
+  @media (min-width: 1000px) {
+    :root { --side: 28px; }
+    body { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; padding: 60px 0 0; }
+    header, main, footer { grid-column: 2; }
+    aside { display: block; grid-column: 1; grid-row: 1 / 5; padding: 24px 0 24px 24px; }
+    nav { inset: 0 0 auto; justify-content: flex-end; padding: 0 max(300px, calc((100vw - 1440px) / 2 + 300px)) 0 0; }
+    nav a { flex: none; padding: 0 24px; }
+    nav a:hover { text-decoration: underline; }
+    #find { display: none; }
+    #search, .searching #search { display: block; position: fixed; z-index: 6; top: 8px; right: max(28px, calc((100vw - 1440px) / 2 + 28px)); width: 240px; margin: 0; border: 0; }
+    .home h1 { font-size: min(18.4vw, 264px); margin: 0; padding: 30px 0 0 24px; }
+    h1 { padding-top: 28px; }
+    .film { height: 500px; margin-top: -70px; -webkit-mask: linear-gradient(transparent, #000 110px); mask: linear-gradient(transparent, #000 110px); }
+    .film video { width: 120.5%; height: auto; left: 0; top: -7.5%; transform: none; }
+    .hero .play { top: auto; bottom: 90px; right: 28px; }
+    .sign { width: 500px; margin: -150px 0 0 28px; padding: 22px 28px 24px; }
+    .sign h2 { font-size: 48px; }
+    .sign.line { width: auto; max-width: 700px; margin: 12px 28px 0; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; }
+    .strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; overflow: visible; }
+    .strip figure { width: auto; }
+    .release { padding-left: 24px; }
+    .small { display: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fresh .boards i { animation: land .25s backwards ease-out; animation-delay: calc(var(--i) * 30ms); }
+    .boards .running, .state.building::before { animation: creep 3s linear infinite; }
+    .fresh .boards .running { animation: land .25s backwards ease-out calc(var(--i) * 30ms), creep 3s linear infinite; }
+    .feed .new { animation: toast .4s ease-out; }
+    @keyframes land { from { transform: translateY(-14px) rotate(-7deg); opacity: 0; } }
+    @keyframes creep { to { background-position: 28.28px 0; } }
+    @keyframes toast { from { transform: translateX(40px); opacity: 0; } }
   }
 </style>
 </head>
 <body>
-<header class="wrap"><h1>Salvage</h1><p id="pitch"></p><p id="live" role="status" hidden></p></header>
-<div class="bar"><div class="wrap">
-  <nav aria-label="Pages"></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="tape" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#d9c23a"/><rect width="7" height="14" fill="#22201d"/></pattern></defs></svg>
+<nav class="ink cond" aria-label="Pages"></nav>
+<header>
+  <h1><a href="#now">Salvage</a></h1>
+  <button id="find" aria-label="Search" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></button>
   <input type="search" id="search" placeholder="Search ideas and bugs" aria-label="Search ideas and bugs">
-</div></div>
-<main class="wrap" id="main" aria-live="polite"></main>
-<footer><div class="wrap" id="updated"></div></footer>
+  <p id="status" class="sr" role="status"></p>
+</header>
+<aside class="tower" id="tower" aria-label="Releases"></aside>
+<main id="main"></main>
+<footer id="updated"></footer>
 <script>
-const DATA = {"now": {"version": "0.9.1", "name": "Friends and danger", "text": "Get a friend back on their feet, and watch your step: falls hurt now.", "date": null, "media": []}, "planned": [{"version": "0.9.2", "name": "Better gear", "text": "Knives, steel, shell armour and the biggest backpack, and tools you repair for free.", "date": null, "media": []}, {"version": "0.10.0", "name": "Boss hunting", "text": "Find a boss's weakness, gear up for it, and earn its trophy.", "date": null, "media": []}, {"version": "0.11.0", "name": "Controller support", "text": "Play the whole game with a controller.", "date": null, "media": []}, {"version": "0.12.0", "name": "Bigger world", "text": "Far more land, where every island is a different place.", "date": null, "media": []}, {"version": "0.13.0", "name": "Weather", "text": "Every biome has its own weather, and a good reason to prepare for it.", "date": null, "media": []}, {"version": "0.14.0", "name": "Ruined city", "text": "Broken buildings you can go into, floor by floor.", "date": null, "media": []}], "released": [{"version": "0.9.0", "name": "Tools, resources and inventory", "text": "Better tools open up better materials, and a real inventory holds them all.", "date": "2027-01-01", "media": [{"file": "oldtree", "text": "Hunt four dogs, make the good axe, and the old trees come down"}, {"file": "bag", "text": "A good axe takes the scrap axe's place, the bag grows, and the rest goes into the big chest"}, {"file": "packs", "text": "You can see who has been hunting: scrap bag and hide backpack"}]}, {"version": "0.8.3", "name": "A floor of your own", "text": "Claim part of a tower, with friends above and below you.", "date": "2027-01-01", "media": [{"file": "movein", "text": "Floors 9 and 10 are yours now. Mind the doorstep"}, {"file": "neighbours", "text": "Your friend lives upstairs, and drops by"}]}, {"version": "0.8.2", "name": "Broken towers", "text": "Downtown towers you can climb, each one ruined in its own way.", "date": "2027-01-01", "media": [{"file": "ledge", "text": "Ten floors up, no railing, and your friend goes first"}, {"file": "lookout", "text": "The top of the lookout: copper in the fuse boxes, and the whole island below"}, {"file": "skyline", "text": "No two towers are ruined the same way"}, {"file": "ramp", "text": "The stairs are gone. Twelve wood, and you go on"}]}, {"version": "0.8.1", "name": "Your server, your rules", "text": "Hosts can change the game with a simple settings file.", "date": "2027-01-01", "media": []}, {"version": "0.8.0", "name": "Shared creatures", "text": "You and your friends fight the same creatures and bosses.", "date": "2027-01-01", "media": [{"file": "lure", "text": "One runs, one shoots: the Colossus only has eyes for your friend"}, {"file": "victory", "text": "The Colossus is down, and both of you get the credit"}, {"file": "alarm", "text": "Your friend strips a wreck with a working alarm. The dogs are your job"}]}, {"version": "0.7.2", "name": "Fixes", "text": "Bosses catch you when you walk backwards. Useful things wash ashore where you start, and the town looks more abandoned.", "date": "2026-12-31", "media": []}, {"version": "0.7.1", "name": "Movement and a first ruined look", "text": "Everyone walks better, and the city starts to look abandoned.", "date": "2026-12-31", "media": [{"file": "cannon", "text": "The microwave cannon against a pack of dogs"}, {"file": "street", "text": "Downtown, abandoned"}]}, {"version": "0.7.0", "name": "Combat", "text": "Real aiming, weapons you can see and hear, and creatures that warn you before they strike.", "date": "2026-12-31", "media": [{"file": "colossus", "text": "Aiming at the Colossus"}, {"file": "alarm", "text": "A car alarm, and everything that heard it"}]}, {"version": "0.6.0", "name": "Creatures", "text": "Each part of the city has its own creatures, and three new bosses.", "date": "2026-12-31", "media": []}, {"version": "0.5.0", "name": "Better bases", "text": "Roofs, doors, chests, and furniture that stands on floors.", "date": "2026-12-31", "media": []}, {"version": "0.4.0", "name": "Build a base together", "text": "Plots, buildings and resources are the same for everyone and stay there when you leave.", "date": "2026-12-31", "media": []}, {"version": "0.3.0", "name": "Shared cars", "text": "Everyone sees and drives the same cars.", "date": "2026-12-31", "media": []}, {"version": "0.2.0", "name": "Play together", "text": "Friends who open the same link land on the same island.", "date": "2026-12-30", "media": []}, {"version": "0.1.0", "name": "Groundwork", "text": "Code tidied up. The game played the same.", "date": "2026-12-30", "media": []}], "tickets": [], "ideas": [{"title": "Real aiming", "text": "No more auto-aim. Shots land where you point, within the spread of your weapon. Running, jumping and firing fast make the spread wider, and the crosshair shows it.", "bug": false, "release": "0.7.0"}, {"title": "Aim down sights", "text": "Hold right click: the camera moves in over your shoulder and your shots get more accurate.", "bug": false, "release": "0.7.0"}, {"title": "Headshots", "text": "Hitting the head does extra damage.", "bug": false, "release": "0.7.0"}, {"title": "Creatures warn you before they attack", "text": "A dog crouches before it leaps, so you can see it coming and dodge. Creatures also flinch when hit and fall over when they die.", "bug": false, "release": "0.7.0"}, {"title": "You can see the fight", "text": "Real swings, recoil and flinching, for you and for your friends.", "bug": false, "release": "0.7.0"}, {"title": "Combat sounds", "text": "Shots, hits, a growl from the direction of an attack, and the roar of a boss.", "bug": false, "release": "0.7.0"}, {"title": "Car alarms", "text": "Some wrecks still have a working alarm. Set one off and every creature nearby comes to look. Run, fight, or use it as a trap.", "bug": false, "release": "0.7.0"}, {"title": "Alarms worth the risk", "text": "A wreck with a working alarm takes longer to strip, but gives double loot. A small light shows which ones have one.", "bug": false, "release": "0.7.1"}, {"title": "The Escape menu stops the game", "text": "Creatures and cars freeze while the menu is open. In a live game, nothing should stop.", "bug": true, "release": "0.7.0"}, {"title": "Your weapon is not in your hands", "text": "The weapon you hold does not show on your character.", "bug": true, "release": "0.7.0"}, {"title": "Every creature walks its own way", "text": "Dogs bound, boars charge with their heads low, shamblers drag a leg, machines stomp and crabs scuttle sideways.", "bug": false, "release": "0.7.1"}, {"title": "Better walking, jumping and swimming", "text": "Smoother movement for your own character.", "bug": false, "release": "0.7.1"}, {"title": "A first ruined look", "text": "Dirty colours, boarded windows, cracked roads and hazy light. Only the looks change, so your base stays as it is.", "bug": false, "release": "0.7.1"}, {"title": "Fight the same creatures together", "text": "Everyone sees the same creatures and bosses. One of you can distract a boss while the others attack.", "bug": false, "release": "0.8.0"}, {"title": "Loot for everyone who helped", "text": "If you did damage, you get your own full loot and trophy. Bosses get tougher with more players nearby.", "bug": false, "release": "0.8.0"}, {"title": "Your server, your rules", "text": "Hosts can change many things about the game in a simple settings file, such as how much you can carry.", "bug": false, "release": "0.8.1"}, {"title": "A big chest", "text": "Hardwood from old trees makes a chest with 40 slots.", "bug": false, "release": "0.9.0"}, {"title": "Tools", "text": "Axes, pry bars, hacksaws and knives. Each step gathers faster and opens up new materials. Tools wear out, and repairs at your workbench are free.", "bug": false, "release": "0.9.2"}, {"title": "Many more resources", "text": "From 4 to 14, with hardwood and steel for the strongest things you can build.", "bug": false, "release": "0.9.2"}, {"title": "Creatures worth hunting", "text": "Hide, feathers, bone, shell and machine parts, each from certain creatures, for things you can't make otherwise.", "bug": false, "release": "0.9.2"}, {"title": "Inventory and hotbar", "text": "A grid with limited space, where you drag and drop your items and choose what is at hand.", "bug": false, "release": "0.9.0"}, {"title": "Every boss has a weakness", "text": "Fire, electricity or acid. The materials for the right gear are in the most dangerous parts of the islands. Without it, a boss is very hard to beat.", "bug": false, "release": "0.10.0"}, {"title": "Trophies", "text": "Beat a boss and take its trophy. The game tells you what it unlocked. Trophies replace the island keys.", "bug": false, "release": "0.10.0"}, {"title": "Boss weapons and tools", "text": "A spiked club, a harpoon gun, a chainsaw with alligator teeth and more. Each boss unlocks its own, and you choose the order.", "bug": false, "release": "0.10.0"}, {"title": "Backpacks", "text": "You can only carry so much. Craft a backpack to carry more.", "bug": false, "release": "0.9.0"}, {"title": "Xbox and PlayStation controllers", "text": "The game shows the right button names for the one you use.", "bug": false, "release": "0.11.0"}, {"title": "A quick item wheel", "text": "Switch weapons and tools in the middle of a fight without opening your inventory.", "bug": false, "release": "0.11.0"}, {"title": "A much bigger world", "text": "About 2 km across, with room for at least 16 players to build and explore.", "bug": false, "release": "0.12.0"}, {"title": "Five biomes", "text": "Overgrown suburbs, a dead downtown, a burning industrial zone, drowned docks and a frozen island.", "bug": false, "release": "0.12.0"}, {"title": "Server wipes", "text": "The host can start the world over, and everyone begins again.", "bug": false, "release": "0.12.0"}, {"title": "Weather you have to deal with", "text": "Rain, dust storms, acid rain, storms at sea and blizzards. Dress for it, build a fire, or get under a roof.", "bug": false, "release": "0.13.0"}, {"title": "Towers that really fell apart", "text": "Every tall building is put together from pieces. Some floors are almost whole, others have collapsed, and no two towers look the same.", "bug": false, "release": "0.8.2"}, {"title": "Buildings that are falling apart", "text": "Broken walls, missing parts, and much more detail.", "bug": false, "release": "0.14.0"}, {"title": "Claim a floor in a tower", "text": "Each part of a tower can have its own owner, so friends can live above each other.", "bug": false, "release": "0.8.3"}, {"title": "Get a friend back up", "text": "A friend who falls stays down for a while. Hold E beside them, and they stand up again with all their materials.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "Falling hurts", "text": "A short drop is free, a fall from a tower is not.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "Helping counts", "text": "Lure a boss away or save a friend, and you get the full loot too.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "A tool belt", "text": "Your axe and pry bar hang on a belt of their own, so the hotbar stays free for weapons and bandages.", "bug": false, "release": "0.9.0"}, {"title": "Giant crows on the lookout", "text": "Something lives on top of the tallest tower, and it does not like visitors.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "No free materials on a server", "text": "Everybody on a hosted server has to gather, unless the host allows free materials.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "Easy, hard or silly", "text": "Hosts choose a ready-made style with one word.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "Rooms and floors", "text": "Go inside buildings and explore them room by room.", "bug": false, "release": "0.14.0"}, {"title": "A few towers to climb", "text": "Get all the way to the top for better loot, and whatever is guarding it.", "bug": false, "release": "0.14.0"}, {"title": "Nature takes over", "text": "Trees and plants grow all through the city.", "bug": false, "release": "0.14.0"}, {"title": "Play on a phone", "text": "Touch controls and screens that fit.", "bug": false, "release": "later"}, {"title": "Your dropped bag stays", "text": "The bag you leave behind when you die is still there after you reload the page.", "bug": false, "release": "later"}, {"title": "Creatures notice your base", "text": "They find their way around what you build, without attacking it.", "bug": false, "release": "later"}, {"title": "Hardcore mode", "text": "A separate mode where other players can break into your base, with a lot of effort.", "bug": false, "release": "later"}, {"title": "Damage and repairs", "text": "Everything you build can be damaged and repaired.", "bug": false, "release": "later"}, {"title": "Door locks", "text": "Lock your doors so nobody else gets in.", "bug": false, "release": "later"}, {"title": "More sounds", "text": "Footsteps, cars and the rest of the world.", "bug": false, "release": "later"}, {"title": "Day and night", "text": "The same time of day for everyone on the server.", "bug": false, "release": "later"}, {"title": "Better characters", "text": "Still blocky, but with real body shapes, faces and clothes.", "bug": false, "release": "later"}, {"title": "Creatures for every district", "text": "Dogs, boars, crows, shamblers, rogue machines and mutated crabs.", "bug": false, "release": "0.6.0"}, {"title": "Three new bosses", "text": "The Colossus, a cyborg alligator and the Excavator.", "bug": false, "release": "0.6.0"}, {"title": "Bosses come back", "text": "Beat one, and it returns after a while.", "bug": false, "release": "0.6.0"}, {"title": "Workbenches on floors", "text": "Furniture can stand on the floors you build.", "bug": false, "release": "0.5.0"}, {"title": "Roofs", "text": "Sloped roofs, with the right wall pieces to close the ends.", "bug": false, "release": "0.5.0"}, {"title": "Doors", "text": "They open and close.", "bug": false, "release": "0.5.0"}, {"title": "Chests", "text": "Keep your materials safe at home.", "bug": false, "release": "0.5.0"}, {"title": "Some islands had too few bosses", "text": "You could not collect enough keys there. Now every island has three bosses.", "bug": true, "release": "0.5.0"}, {"title": "Resources grow back", "text": "What you strip returns after about 20 minutes.", "bug": false, "release": "0.4.0"}, {"title": "Shared bases", "text": "Allow your friends to build on your plots.", "bug": false, "release": "0.4.0"}, {"title": "A car of your own", "text": "Craft a coat hanger to unlock a car. Nobody else can take it.", "bug": false, "release": "0.3.0"}, {"title": "Passengers", "text": "Friends can ride along.", "bug": false, "release": "0.3.0"}, {"title": "Cars could drive underwater", "text": "Deep water now kills the engine, and the car turns up on a road later.", "bug": true, "release": "0.3.0"}, {"title": "See your friends", "text": "Everyone on the island sees each other move.", "bug": false, "release": "0.2.0"}], "about": {"pitch": "You wash ashore with nothing on a chain of ruined islands. Strip the city for parts, build a base with your friends, and sail out to islands that get richer and nastier.", "points": [["Strip the city", "Cars, crates, scrap piles and trees all turn into something useful."], ["Claim and build", "The whole map is a grid of plots. Claim one and build on it, with the friends you allow."], ["Drive and sail", "Unlock a car with a coat hanger. Cross the water in a bathtub boat."], ["Hunt", "Mutated animals, zombie-like people and machines gone wrong each have their own part of the city."], ["Beat the bosses", "A cyborg alligator, a huge zombie and a giant machine, in any order you like."]], "like": "Think of Valheim's world and bosses with the shorter rounds of Rust. It runs in the browser, so friends join from a link."}, "updated": "2027-01-01T03:39:11-0800"};
+const DATA = {"now": {"version": "0.9.1", "name": "Friends and danger", "text": "Get a friend back on their feet, and watch your step: falls hurt now.", "date": null, "media": []}, "planned": [{"version": "0.9.2", "name": "Better gear", "text": "Knives, steel, shell armour and the biggest backpack, and tools you repair for free.", "date": null, "media": []}, {"version": "0.10.0", "name": "Boss hunting", "text": "Find a boss's weakness, gear up for it, and earn its trophy.", "date": null, "media": []}, {"version": "0.11.0", "name": "Controller support", "text": "Play the whole game with a controller.", "date": null, "media": []}, {"version": "0.12.0", "name": "Bigger world", "text": "Far more land, where every island is a different place.", "date": null, "media": []}, {"version": "0.13.0", "name": "Weather", "text": "Every biome has its own weather, and a good reason to prepare for it.", "date": null, "media": []}, {"version": "0.14.0", "name": "Ruined city", "text": "Broken buildings you can go into, floor by floor.", "date": null, "media": []}], "released": [{"version": "0.9.0", "name": "Tools, resources and inventory", "text": "Better tools open up better materials, and a real inventory holds them all.", "date": "2027-01-01", "media": [{"file": "oldtree", "text": "Hunt four dogs, make the good axe, and the old trees come down"}, {"file": "bag", "text": "A good axe takes the scrap axe's place, the bag grows, and the rest goes into the big chest"}, {"file": "packs", "text": "You can see who has been hunting: scrap bag and hide backpack"}]}, {"version": "0.8.3", "name": "A floor of your own", "text": "Claim part of a tower, with friends above and below you.", "date": "2027-01-01", "media": [{"file": "movein", "text": "Floors 9 and 10 are yours now. Mind the doorstep"}, {"file": "neighbours", "text": "Your friend lives upstairs, and drops by"}]}, {"version": "0.8.2", "name": "Broken towers", "text": "Downtown towers you can climb, each one ruined in its own way.", "date": "2027-01-01", "media": [{"file": "ledge", "text": "Ten floors up, no railing, and your friend goes first"}, {"file": "lookout", "text": "The top of the lookout: copper in the fuse boxes, and the whole island below"}, {"file": "skyline", "text": "No two towers are ruined the same way"}, {"file": "ramp", "text": "The stairs are gone. Twelve wood, and you go on"}]}, {"version": "0.8.1", "name": "Your server, your rules", "text": "Hosts can change the game with a simple settings file.", "date": "2027-01-01", "media": []}, {"version": "0.8.0", "name": "Shared creatures", "text": "You and your friends fight the same creatures and bosses.", "date": "2027-01-01", "media": [{"file": "lure", "text": "One runs, one shoots: the Colossus only has eyes for your friend"}, {"file": "victory", "text": "The Colossus is down, and both of you get the credit"}, {"file": "alarm", "text": "Your friend strips a wreck with a working alarm. The dogs are your job"}]}, {"version": "0.7.2", "name": "Fixes", "text": "Bosses catch you when you walk backwards. Useful things wash ashore where you start, and the town looks more abandoned.", "date": "2026-12-31", "media": []}, {"version": "0.7.1", "name": "Movement and a first ruined look", "text": "Everyone walks better, and the city starts to look abandoned.", "date": "2026-12-31", "media": [{"file": "cannon", "text": "The microwave cannon against a pack of dogs"}, {"file": "street", "text": "Downtown, abandoned"}]}, {"version": "0.7.0", "name": "Combat", "text": "Real aiming, weapons you can see and hear, and creatures that warn you before they strike.", "date": "2026-12-31", "media": [{"file": "colossus", "text": "Aiming at the Colossus"}, {"file": "alarm", "text": "A car alarm, and everything that heard it"}]}, {"version": "0.6.0", "name": "Creatures", "text": "Each part of the city has its own creatures, and three new bosses.", "date": "2026-12-31", "media": []}, {"version": "0.5.0", "name": "Better bases", "text": "Roofs, doors, chests, and furniture that stands on floors.", "date": "2026-12-31", "media": []}, {"version": "0.4.0", "name": "Build a base together", "text": "Plots, buildings and resources are the same for everyone and stay there when you leave.", "date": "2026-12-31", "media": []}, {"version": "0.3.0", "name": "Shared cars", "text": "Everyone sees and drives the same cars.", "date": "2026-12-31", "media": []}, {"version": "0.2.0", "name": "Play together", "text": "Friends who open the same link land on the same island.", "date": "2026-12-30", "media": []}, {"version": "0.1.0", "name": "Groundwork", "text": "Code tidied up. The game played the same.", "date": "2026-12-30", "media": []}], "tickets": ["pending", "pending"], "ideas": [{"title": "Real aiming", "text": "No more auto-aim. Shots land where you point, within the spread of your weapon. Running, jumping and firing fast make the spread wider, and the crosshair shows it.", "bug": false, "release": "0.7.0"}, {"title": "Aim down sights", "text": "Hold right click: the camera moves in over your shoulder and your shots get more accurate.", "bug": false, "release": "0.7.0"}, {"title": "Headshots", "text": "Hitting the head does extra damage.", "bug": false, "release": "0.7.0"}, {"title": "Creatures warn you before they attack", "text": "A dog crouches before it leaps, so you can see it coming and dodge. Creatures also flinch when hit and fall over when they die.", "bug": false, "release": "0.7.0"}, {"title": "You can see the fight", "text": "Real swings, recoil and flinching, for you and for your friends.", "bug": false, "release": "0.7.0"}, {"title": "Combat sounds", "text": "Shots, hits, a growl from the direction of an attack, and the roar of a boss.", "bug": false, "release": "0.7.0"}, {"title": "Car alarms", "text": "Some wrecks still have a working alarm. Set one off and every creature nearby comes to look. Run, fight, or use it as a trap.", "bug": false, "release": "0.7.0"}, {"title": "Alarms worth the risk", "text": "A wreck with a working alarm takes longer to strip, but gives double loot. A small light shows which ones have one.", "bug": false, "release": "0.7.1"}, {"title": "The Escape menu stops the game", "text": "Creatures and cars freeze while the menu is open. In a live game, nothing should stop.", "bug": true, "release": "0.7.0"}, {"title": "Your weapon is not in your hands", "text": "The weapon you hold does not show on your character.", "bug": true, "release": "0.7.0"}, {"title": "Every creature walks its own way", "text": "Dogs bound, boars charge with their heads low, shamblers drag a leg, machines stomp and crabs scuttle sideways.", "bug": false, "release": "0.7.1"}, {"title": "Better walking, jumping and swimming", "text": "Smoother movement for your own character.", "bug": false, "release": "0.7.1"}, {"title": "A first ruined look", "text": "Dirty colours, boarded windows, cracked roads and hazy light. Only the looks change, so your base stays as it is.", "bug": false, "release": "0.7.1"}, {"title": "Fight the same creatures together", "text": "Everyone sees the same creatures and bosses. One of you can distract a boss while the others attack.", "bug": false, "release": "0.8.0"}, {"title": "Loot for everyone who helped", "text": "If you did damage, you get your own full loot and trophy. Bosses get tougher with more players nearby.", "bug": false, "release": "0.8.0"}, {"title": "Your server, your rules", "text": "Hosts can change many things about the game in a simple settings file, such as how much you can carry.", "bug": false, "release": "0.8.1"}, {"title": "A big chest", "text": "Hardwood from old trees makes a chest with 40 slots.", "bug": false, "release": "0.9.0"}, {"title": "Tools", "text": "Axes, pry bars, hacksaws and knives. Each step gathers faster and opens up new materials. Tools wear out, and repairs at your workbench are free.", "bug": false, "release": "0.9.2"}, {"title": "Many more resources", "text": "From 4 to 14, with hardwood and steel for the strongest things you can build.", "bug": false, "release": "0.9.2"}, {"title": "Creatures worth hunting", "text": "Hide, feathers, bone, shell and machine parts, each from certain creatures, for things you can't make otherwise.", "bug": false, "release": "0.9.2"}, {"title": "Inventory and hotbar", "text": "A grid with limited space, where you drag and drop your items and choose what is at hand.", "bug": false, "release": "0.9.0"}, {"title": "Every boss has a weakness", "text": "Fire, electricity or acid. The materials for the right gear are in the most dangerous parts of the islands. Without it, a boss is very hard to beat.", "bug": false, "release": "0.10.0"}, {"title": "Trophies", "text": "Beat a boss and take its trophy. The game tells you what it unlocked. Trophies replace the island keys.", "bug": false, "release": "0.10.0"}, {"title": "Boss weapons and tools", "text": "A spiked club, a harpoon gun, a chainsaw with alligator teeth and more. Each boss unlocks its own, and you choose the order.", "bug": false, "release": "0.10.0"}, {"title": "Backpacks", "text": "You can only carry so much. Craft a backpack to carry more.", "bug": false, "release": "0.9.0"}, {"title": "Xbox and PlayStation controllers", "text": "The game shows the right button names for the one you use.", "bug": false, "release": "0.11.0"}, {"title": "A quick item wheel", "text": "Switch weapons and tools in the middle of a fight without opening your inventory.", "bug": false, "release": "0.11.0"}, {"title": "A much bigger world", "text": "About 2 km across, with room for at least 16 players to build and explore.", "bug": false, "release": "0.12.0"}, {"title": "Five biomes", "text": "Overgrown suburbs, a dead downtown, a burning industrial zone, drowned docks and a frozen island.", "bug": false, "release": "0.12.0"}, {"title": "Server wipes", "text": "The host can start the world over, and everyone begins again.", "bug": false, "release": "0.12.0"}, {"title": "Weather you have to deal with", "text": "Rain, dust storms, acid rain, storms at sea and blizzards. Dress for it, build a fire, or get under a roof.", "bug": false, "release": "0.13.0"}, {"title": "Towers that really fell apart", "text": "Every tall building is put together from pieces. Some floors are almost whole, others have collapsed, and no two towers look the same.", "bug": false, "release": "0.8.2"}, {"title": "Buildings that are falling apart", "text": "Broken walls, missing parts, and much more detail.", "bug": false, "release": "0.14.0"}, {"title": "Claim a floor in a tower", "text": "Each part of a tower can have its own owner, so friends can live above each other.", "bug": false, "release": "0.8.3"}, {"title": "Get a friend back up", "text": "A friend who falls stays down for a while. Hold E beside them, and they stand up again with all their materials.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "Falling hurts", "text": "A short drop is free, a fall from a tower is not.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "Helping counts", "text": "Lure a boss away or save a friend, and you get the full loot too.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "A tool belt", "text": "Your axe and pry bar hang on a belt of their own, so the hotbar stays free for weapons and bandages.", "bug": false, "release": "0.9.0"}, {"title": "Giant crows on the lookout", "text": "Something lives on top of the tallest tower, and it does not like visitors.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "No free materials on a server", "text": "Everybody on a hosted server has to gather, unless the host allows free materials.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "Easy, hard or silly", "text": "Hosts choose a ready-made style with one word.", "bug": false, "release": "0.9.1", "progress": "waiting"}, {"title": "Rooms and floors", "text": "Go inside buildings and explore them room by room.", "bug": false, "release": "0.14.0"}, {"title": "A few towers to climb", "text": "Get all the way to the top for better loot, and whatever is guarding it.", "bug": false, "release": "0.14.0"}, {"title": "Nature takes over", "text": "Trees and plants grow all through the city.", "bug": false, "release": "0.14.0"}, {"title": "Play on a phone", "text": "Touch controls and screens that fit.", "bug": false, "release": "later"}, {"title": "Your dropped bag stays", "text": "The bag you leave behind when you die is still there after you reload the page.", "bug": false, "release": "later"}, {"title": "Creatures notice your base", "text": "They find their way around what you build, without attacking it.", "bug": false, "release": "later"}, {"title": "Hardcore mode", "text": "A separate mode where other players can break into your base, with a lot of effort.", "bug": false, "release": "later"}, {"title": "Damage and repairs", "text": "Everything you build can be damaged and repaired.", "bug": false, "release": "later"}, {"title": "Door locks", "text": "Lock your doors so nobody else gets in.", "bug": false, "release": "later"}, {"title": "More sounds", "text": "Footsteps, cars and the rest of the world.", "bug": false, "release": "later"}, {"title": "Day and night", "text": "The same time of day for everyone on the server.", "bug": false, "release": "later"}, {"title": "Better characters", "text": "Still blocky, but with real body shapes, faces and clothes.", "bug": false, "release": "later"}, {"title": "Creatures for every district", "text": "Dogs, boars, crows, shamblers, rogue machines and mutated crabs.", "bug": false, "release": "0.6.0"}, {"title": "Three new bosses", "text": "The Colossus, a cyborg alligator and the Excavator.", "bug": false, "release": "0.6.0"}, {"title": "Bosses come back", "text": "Beat one, and it returns after a while.", "bug": false, "release": "0.6.0"}, {"title": "Workbenches on floors", "text": "Furniture can stand on the floors you build.", "bug": false, "release": "0.5.0"}, {"title": "Roofs", "text": "Sloped roofs, with the right wall pieces to close the ends.", "bug": false, "release": "0.5.0"}, {"title": "Doors", "text": "They open and close.", "bug": false, "release": "0.5.0"}, {"title": "Chests", "text": "Keep your materials safe at home.", "bug": false, "release": "0.5.0"}, {"title": "Some islands had too few bosses", "text": "You could not collect enough keys there. Now every island has three bosses.", "bug": true, "release": "0.5.0"}, {"title": "Resources grow back", "text": "What you strip returns after about 20 minutes.", "bug": false, "release": "0.4.0"}, {"title": "Shared bases", "text": "Allow your friends to build on your plots.", "bug": false, "release": "0.4.0"}, {"title": "A car of your own", "text": "Craft a coat hanger to unlock a car. Nobody else can take it.", "bug": false, "release": "0.3.0"}, {"title": "Passengers", "text": "Friends can ride along.", "bug": false, "release": "0.3.0"}, {"title": "Cars could drive underwater", "text": "Deep water now kills the engine, and the car turns up on a road later.", "bug": true, "release": "0.3.0"}, {"title": "See your friends", "text": "Everyone on the island sees each other move.", "bug": false, "release": "0.2.0"}], "about": {"pitch": "You wash ashore with nothing on a chain of ruined islands. Strip the city for parts, build a base with your friends, and sail out to islands that get richer and nastier.", "points": [["Strip the city", "Cars, crates, scrap piles and trees all turn into something useful."], ["Claim and build", "The whole map is a grid of plots. Claim one and build on it, with the friends you allow."], ["Drive and sail", "Unlock a car with a coat hanger. Cross the water in a bathtub boat."], ["Hunt", "Mutated animals, zombie-like people and machines gone wrong each have their own part of the city."], ["Beat the bosses", "A cyborg alligator, a huge zombie and a giant machine, in any order you like."]], "like": "Think of Valheim's world and bosses with the shorter rounds of Rust. It runs in the browser, so friends join from a link."}, "updated": "2027-01-01T03:42:51-0800"};
 const REPO = 'storrbot/salvage-plans';
 const TABS = { now: 'Now', planned: 'Planned', released: 'Released', bugs: 'Bugs', about: 'About' };
+const PROGRESS = { done: 'Done', building: 'Being built', waiting: 'Not started' };
 const main = document.getElementById('main');
 const search = document.getElementById('search');
-let live_ = { workers: [], feed: [], steps: [] }; // who is busy and what just happened, from the status issue
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let live = null; // who is at work and what just happened, from the status issue
 let reports = null; // open bug reports by players, once GitHub answered
+let seenStep = 0; // time of the newest step already shown
+const opened = new Set(); // lists the visitor unfolded, which stay open when the page refreshes
 
 /** An element with text or children. Text is never read as HTML, because reports come from strangers. */
 function el(tag, props, ...children) {
   const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.filter((c) => c != null));
+  node.append(...children.flat(Infinity).filter((c) => c != null && c !== false));
   return node;
 }
 
+/** Drawings are written in this file, never built from text that comes from outside. */
+function drawing(markup) {
+  const box = document.createElement('template');
+  box.innerHTML = markup;
+  box.content.firstElementChild.setAttribute('aria-hidden', 'true');
+  return box.content.firstElementChild;
+}
+
 const day = (iso) => new Date(`${iso}T12:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+const clock = (at) => new Date(at * 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 const isOut = (version) => DATA.released.some((r) => r.version === version);
 const inRelease = (version) => DATA.ideas.filter((i) => i.release === version);
-const PROGRESS = { done: 'Done', building: 'Being built', waiting: 'Not started' };
+const withClips = [DATA.now, ...DATA.released].find((r) => r?.media.length);
 
-function item(idea, label, kind = '') {
-  return el('li', {}, el('strong', { textContent: idea.title }), label ? el('em', { className: kind, textContent: label }) : null, el('span', { textContent: idea.text }));
+// ---- drawings
+
+/** A floor of the tower. The version decides the damage, so a floor looks the same on every visit. */
+function floorSvg(version, state) {
+  let h = 2166136261;
+  for (const c of version) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const random = () => { h = Math.imul(h ^ (h >>> 13), 1540483477) >>> 0; return h / 4294967296; };
+  const parts = [];
+  if (state === 'planned') {
+    for (let x = 12; x < 240; x += 54) parts.push(`<path d="M${x} 0V44"/>`);
+    parts.push('<path d="M4 42H236"/>');
+    return drawing(`<svg viewBox="0 0 240 44" width="240" height="44" stroke="#48443f" stroke-width="2" stroke-dasharray="5 4">${parts.join('')}</svg>`);
+  }
+  const building = state === 'now';
+  const missing = 1 + Math.floor(random() * 4);
+  const share = DATA.tickets.filter((t) => t === 'done').length / (DATA.tickets.length || 1);
+  for (let i = 0; i < 5; i++) {
+    const x = 6 + i * 55;
+    if (building || i !== missing) parts.push(`<rect x="${x}" width="8" height="44" fill="#48443f"/>`);
+    if (i === 4) break;
+    const luck = random();
+    if (building) { if (i < Math.round(share * 4)) parts.push(`<rect x="${x + 8}" y="6" width="47" height="30" fill="#e07a2f"/>`); }
+    else if (luck < 0.35) parts.push(`<rect x="${x + 8}" y="18" width="47" height="18" fill="#8d8474"/>`);
+    else if (luck < 0.5) parts.push(`<path d="M${x + 8} 2L${x + 53} 34" stroke="#48443f" stroke-width="4"/>`);
+  }
+  const end = 240 - Math.floor(random() * 34);
+  parts.push(building ? '<rect y="35" width="240" height="9" fill="url(#tape)"/>' : `<path d="M0 36H${end}l-7 8H0z" fill="#22201d"/>`);
+  return drawing(`<svg viewBox="0 0 240 44" width="240" height="44">${parts.join('')}</svg>`);
 }
 
-function where(idea) {
-  if (idea.release === 'later') return 'Later';
-  return isOut(idea.release) ? `Out since ${idea.release}` : `Planned for ${idea.release}`;
+const icon = (body) => `<svg viewBox="0 0 48 48" stroke="#14100c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const plank = (x, y) => `<rect x="${x}" y="${y}" width="32" height="10" rx="1" fill="#5a3520"/><path d="M${x + 5} ${y + 5}h20" fill="none" stroke="#8a5a38"/>`;
+const POINTS = [ // scrap, hardwood, coat hanger, bone and a gear: the same drawings as in the game's bag
+  '<path d="M5 31 17 8l11 6 13-3 3 17-14 13-9-6z" fill="#8d949b"/><path d="M17 8l4 20 20-17M21 28l9 13" fill="none"/><circle cx="14" cy="28" r="2.5" fill="#8a4520"/><circle cx="34" cy="20" r="2.5" fill="#8a4520"/>',
+  plank(5, 9) + plank(10, 19) + plank(7, 29),
+  '<g fill="none" stroke-width="6"><path d="M24 20v-5q7-3 4-8t-9-1M24 20 5 35q-2 4 3 4h32q5 0 3-4z"/></g><path d="M24 20v-5q7-3 4-8t-9-1M24 20 5 35q-2 4 3 4h32q5 0 3-4z" fill="none" stroke="#b9c1c7" stroke-width="3"/>',
+  '<path d="M14 29 29 14q-3-7 3-9t7 4q7 1 4 7t-9 3L19 34q3 7-3 9t-7-4q-7-1-4-7t9-3z" fill="#e8e0c8"/>',
+  '<g transform="translate(1.5 .5) scale(.94)"><path d="M20 4h8l1 6 4 2 5-4 5 6-4 5 2 4 6 1v7l-6 1-2 4 4 5-5 5-5-4-4 2-1 5h-8l-1-5-4-2-5 4-5-5 4-5-2-4-6-1v-7l6-1 2-4-4-5 5-6 5 4 4-2z" fill="#b8402c"/><circle cx="24" cy="25" r="8" fill="#bdb3a4"/></g>',
+].map(icon);
+const WINDOW = '<rect x="4" y="4" width="40" height="40" fill="#8d8474"/><rect x="9" y="9" width="30" height="30" fill="#22201d"/>';
+const BROKEN = icon(`${WINDOW}<path d="M9 9h13l-4 8 3 6-12 5zM39 39H27l3-8-3-5 12-6z" fill="#a9b7b8"/>`);
+const BOARDED = icon(`${WINDOW}<g fill="#a8774a"><path d="M3 12l41-3 1 8L4 20z"/><path d="M4 23l41 2-1 8-41-2z"/><path d="M5 35l39-3v7L6 42z"/></g>`);
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>';
+
+// ---- pieces
+
+/** Puts <mark> around the words that were searched for. */
+function marked(text, words) {
+  if (!words?.length) return [text];
+  const pattern = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  return text.split(pattern).map((part, i) => (i % 2 ? el('mark', { textContent: part }) : part)).filter((part) => part !== '');
 }
 
-const figures = new Map(); // kept between draws, so a clip that is loading or paused survives a refresh of the page
-
-/** Clips load only when somebody plays them, so the page stays light on a phone. */
-function clips(r) {
-  return r.media.length ? el('div', { className: 'clips' }, ...r.media.map((m) => {
-    const src = `media/${r.version}/${m.file}.mp4`;
-    if (!figures.has(src)) figures.set(src, clip(r, m, src));
-    return figures.get(src);
-  })) : null;
+function item({ title, text }, { label, state, picture, words } = {}) {
+  const body = [el('strong', {}, marked(title, words)), label ? el('small', { className: state ? `state ${state}` : '', textContent: label }) : null, el('span', {}, marked(text, words))];
+  return picture ? el('li', {}, drawing(picture), el('div', {}, body)) : el('li', {}, body);
 }
 
-function clip(r, m, src) {
-  const video = el('video', { src, poster: `media/${r.version}/${m.file}.jpg`, preload: 'none', controls: true, muted: true, loop: true, ariaLabel: m.text });
+function boards() {
+  const done = DATA.tickets.filter((t) => t === 'done').length;
+  const row = el('div', { className: 'boards', role: 'img', ariaLabel: `${done} of ${DATA.tickets.length} pieces of work done` },
+    DATA.tickets.map((t) => el('i', { className: t })));
+  [...row.children].forEach((board, i) => board.style.setProperty('--i', i));
+  return row;
+}
+
+/** A list that shows its first lines, and the rest on request. */
+function short(id, rows, count = 5) {
+  const list = el('ul', { className: 'feed' }, opened.has(id) ? rows : rows.slice(0, count));
+  const more = rows.length > count ? el('button', { className: 'more', textContent: opened.has(id) ? 'Show less' : 'Show all' }) : null;
+  more?.addEventListener('click', () => { opened.has(id) ? opened.delete(id) : opened.add(id); paint(); });
+  return [list, more];
+}
+
+// ---- clips
+
+/** Only one clip plays at a time. */
+addEventListener('play', (e) => { for (const v of document.querySelectorAll('video')) if (v !== e.target) v.pause(); }, true);
+
+/** A video that tries again once when it fails, perhaps because the page was just being updated. */
+function film(src, poster, label, failed) {
+  const video = el('video', { src, poster, preload: 'none', muted: true, loop: true, playsInline: true, ariaLabel: label });
   video.setAttribute('playsinline', '');
-  const caption = el('figcaption', { textContent: m.text });
   let again = false;
   video.addEventListener('error', () => {
-    if (!again) { // perhaps the page was just being updated
-      again = true;
-      setTimeout(() => { video.src = `${src}?again=${Date.now()}`; video.load(); }, 3000);
-    } else if (!caption.querySelector('a')) {
-      caption.append(' ', el('a', { href: src, textContent: 'This clip does not play here. Open it by itself.' }));
-    }
+    if (again) return failed();
+    again = true;
+    setTimeout(() => { video.src = `${src}?again=${Date.now()}`; video.play().catch(() => {}); }, 3000);
   });
-  return el('figure', {}, video, caption);
+  return video;
 }
 
-function release(r, ideas, label) {
-  return el('section', {},
-    el('p', { className: 'version', textContent: r.version + (r.date ? `, ${day(r.date)}` : '') }),
-    el('h2', { textContent: r.name }),
-    r.text ? el('p', { textContent: r.text }) : null,
-    clips(r),
-    ideas.length ? el('ul', {}, ...ideas.map((i) => label ? label(i) : item(i, i.bug ? 'Bug fix' : ''))) : null);
+/** A poster, which turns into the video when somebody wants to see it. So the page stays light on a phone. */
+function clip(version, { file, text }) {
+  const base = `media/${version}/${file}`;
+  const caption = el('figcaption', { textContent: text });
+  const button = el('button', { className: 'play', ariaLabel: `Play: ${text}` }, el('span', {}, drawing(PLAY)));
+  const frame = el('div', { className: 'frame' }, el('img', { src: `${base}.jpg`, alt: '', loading: 'lazy', width: 960, height: 540 }), button);
+  button.addEventListener('click', () => {
+    const video = film(`${base}.mp4`, `${base}.jpg`, text, () => caption.append(' ', el('a', { href: `${base}.mp4`, textContent: 'This clip does not play here. Open it by itself.' })));
+    video.controls = true;
+    frame.replaceChildren(video);
+    video.play().catch(() => {});
+    video.focus();
+  });
+  return el('figure', {}, frame, caption);
+}
+
+const clips = (r, strip) => r.media.length ? el('div', { className: strip ? 'clips strip' : 'clips' }, r.media.map((m) => clip(r.version, m))) : null;
+
+/** The newest clip, large, under the title. It plays by itself, unless the visitor prefers no motion. */
+function hero() {
+  if (!withClips) return null;
+  const base = `media/${withClips.version}/${withClips.media[0].file}`;
+  let wanted = !still.matches; // the visitor can pause it
+  const button = el('button', { className: 'play' });
+  const video = film(`${base}.mp4`, `${base}.jpg`, withClips.media[0].text, () => button.remove());
+  const show = () => { button.replaceChildren(drawing(video.paused ? PLAY : PAUSE)); button.ariaLabel = video.paused ? 'Play the film' : 'Pause the film'; };
+  const play = () => video.play().catch(() => { wanted = false; show(); });
+  button.addEventListener('click', () => { wanted = video.paused; if (wanted) play(); else video.pause(); });
+  video.addEventListener('play', show);
+  video.addEventListener('pause', show);
+  show();
+  new IntersectionObserver(([seen]) => {
+    const other = [...document.querySelectorAll('.frame video')].some((v) => !v.paused);
+    if (!seen.isIntersecting) video.pause();
+    else if (wanted && !other) play();
+  }, { threshold: 0.2 }).observe(video);
+  return el('div', { className: 'hero' }, el('div', { className: 'film' }, video), button);
+}
+
+// ---- what is going on
+
+function ago(seconds) {
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 1) return 'just now';
+  if (minutes < 120) return `${minutes} min ago`;
+  return minutes < 2880 ? `${Math.round(minutes / 60)} hours ago` : `${Math.round(minutes / 1440)} days ago`;
 }
 
 /** How long somebody has been busy, so slow can be told from stuck. */
@@ -151,115 +379,190 @@ function busy(w) {
   return `${minutes < 1 ? 'just started' : `${minutes} min`}${w.usual ? `, usually ${Math.max(1, Math.round(w.usual / 60))}` : ''}`;
 }
 
-/** What is going on, with the newest clips right below who is working. */
-function rightNow(fresh) {
-  const clock = (at) => new Date(at * 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  return [
-    live_.workers.length ? el('section', {}, el('h2', { textContent: 'Who is doing what' }),
-      el('ul', {}, ...live_.workers.map((w) => item({ title: w.who, text: w.what }, busy(w), 'building')))) : null,
-    fresh ? el('section', {}, el('h2', { textContent: `New clips from ${fresh.version}` }), clips(fresh)) : null,
-    live_.steps.length ? el('section', {}, el('h2', { textContent: 'Latest steps' }),
-      el('ul', { className: 'feed' }, ...live_.steps.map((s) => el('li', {}, el('time', { textContent: clock(s.at) }), el('span', { textContent: `${s.who}: ${s.text}` }))))) : null,
-    live_.feed.length ? el('section', {}, el('h2', { textContent: 'What just happened' }),
-      el('ul', { className: 'feed' }, ...live_.feed.map((e) => el('li', {}, el('time', { textContent: clock(e.at) }), el('span', { textContent: e.text }))))) : null,
-  ];
+const age = () => Date.now() / 1000 - live.checked;
+const silent = () => live && age() > 900;
+const workers = () => (live && !silent() ? live.workers : []);
+
+/** What the sign says: [colour, first line, lines at the end]. */
+function news() {
+  const asks = live?.questions ? `${live.questions} ${live.questions === 1 ? 'question waits' : 'questions wait'} for the developer.` : '';
+  if (silent()) return ['slab', 'Nobody is at work', [`Last sign of life ${ago(age())}. The computer that builds the game is probably off or asleep.`]];
+  if (live && ['asking', 'stopped', 'stalled'].includes(live.kind)) return ['slab', live.text, [asks]];
+  if (!DATA.now) return ['slab', `Newest release: ${DATA.released[0].version}`, [live?.text, asks]];
+  const who = workers().find((w) => !/^(Orchestrator|Model test)/.test(w.who)) ?? workers()[0];
+  const done = DATA.tickets.filter((t) => t === 'done').length;
+  return [live?.kind === 'limit' ? 'tape' : 'orange', `Being built now: ${DATA.now.version}`, [
+    live?.kind === 'limit' || !DATA.tickets.length ? live?.text : `${done} of ${DATA.tickets.length} pieces done`,
+    who ? `${who.who}, ${busy(who)}: ${who.what}` : '', asks]];
 }
+
+function sign() {
+  const [colour, first, rest] = news();
+  return el('div', { className: `sign ${colour}` }, el('p', { className: 'cond', textContent: first }),
+    el('h2', { textContent: (DATA.now ?? DATA.released[0]).name }), DATA.now && DATA.tickets.length ? boards() : null,
+    rest.filter(Boolean).map((text) => el('p', { className: 'cond', textContent: text })));
+}
+
+/** The sign in one line, for the other tabs. */
+function smallSign() {
+  const [colour, first] = news();
+  return el('a', { className: `sign line cond ${colour}`, href: '#now', textContent: `${first}, ${(DATA.now ?? DATA.released[0]).name}` });
+}
+
+function usage() {
+  if (!live?.claude?.length || silent()) return null;
+  const when = (seconds) => new Date(seconds * 1000).toLocaleString(undefined, seconds * 1000 - Date.now() < 864e5 ? { timeStyle: 'short' } : { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+  return live.claude.map((limit) => {
+    const bar = el('i', {});
+    bar.style.width = `${limit.left}%`;
+    return [el('div', { className: 'health', role: 'img', ariaLabel: `${limit.left}% left` }, bar, el('b', { textContent: `Claude, ${limit.label} limit: ${limit.left}% left` })),
+      limit.resets ? el('p', { textContent: `Full again ${seconds(limit.resets)}${when(limit.resets)}` }) : null];
+  });
+}
+const seconds = (at) => (at * 1000 - Date.now() < 864e5 ? 'at ' : 'on ');
+
+function onSite() {
+  if (!live) return null;
+  return el('section', {}, el('h2', { textContent: 'On the site' }),
+    workers().length ? el('ul', {}, workers().map((w) => el('li', {}, el('strong', { textContent: w.who }), el('small', { textContent: busy(w) }), el('span', { textContent: w.what })))) : el('p', { textContent: silent() ? 'Nobody is at work.' : live.text }),
+    usage(), el('p', { textContent: `Checked ${ago(age())}.` }));
+}
+
+function feeds() {
+  if (!live) return null;
+  const line = (e, text) => el('li', { className: seenStep && e.at > seenStep ? 'new' : '' }, el('time', { textContent: clock(e.at) }), el('span', { textContent: text }));
+  const block = (id, title, rows) => rows.length ? el('section', {}, el('h2', { textContent: title }), short(id, rows)) : null;
+  return el('div', { className: 'pair' },
+    block('steps', 'Latest steps', live.steps.map((s) => line(s, `${s.who}: ${s.text}`))),
+    block('feed', 'What just happened', live.feed.map((e) => line(e, e.text))));
+}
+
+/** Parts that change with the news. Only they are drawn again, so open lists, scroll and clips stay as they are. */
+const LIVE = { sign, smallSign, onSite, feeds };
+const spot = (name) => el('div', { id: `live-${name}` }, LIVE[name]());
+function paint() {
+  for (const [name, make] of Object.entries(LIVE)) document.getElementById(`live-${name}`)?.replaceChildren(...[make()].filter(Boolean));
+}
+
+// ---- tabs
+
+function towerRow(r, state) {
+  const href = state === 'now' ? '#now' : `#${state}/${r.version}`;
+  return el('a', { className: `floor ${state}`, href, title: r.name, ariaLabel: `${r.version} ${r.name}` }, el('b', { textContent: r.version }), floorSvg(r.version, state));
+}
+
+function tower(count) {
+  return [...DATA.planned.toReversed().map((r) => towerRow(r, 'planned')), DATA.now ? towerRow(DATA.now, 'now') : null,
+    ...DATA.released.slice(0, count).map((r) => towerRow(r, 'released')),
+    DATA.released.length > count && count ? el('a', { className: 'older cond', href: '#released', textContent: 'older' }) : null].filter(Boolean);
+}
+
+function release(r, kind) {
+  const ideas = inRelease(r.version);
+  const list = el('ul', {}, ideas.map((i) => item(i, { label: i.bug ? 'Bug fix' : '' })));
+  const fold = ideas.length && kind !== 'plan' ? el('details', { open: r === DATA.released[0] }, el('summary', { textContent: `${ideas.length} ${ideas.length === 1 ? 'thing' : 'things'} in it` }), list) : null;
+  return el('article', { className: `release ${kind}`, id: `v${r.version}` }, el('div', {}),
+    el('div', {}, el('p', { className: 'cond', textContent: r.version + (r.date ? `, ${day(r.date)}` : '') }), el('h2', { textContent: r.name }),
+      r.text ? el('p', { textContent: r.text }) : null, clips(r), fold ?? (ideas.length ? list : null)));
+}
+
+const title = (name) => el('section', {}, el('h2', { className: 'tab', textContent: TABS[name] }));
 
 const views = {
   now() {
-    if (!DATA.now) {
-      const last = DATA.released[0];
-      return [...rightNow(), el('p', { className: 'note', textContent: 'Nothing is being built right now. This is the latest release.' }), release(last, inRelease(last.version))];
-    }
-    const seen = [DATA.now, ...DATA.released].find((r) => r.media.length);
-    const view = release({ ...DATA.now, media: [] }, inRelease(DATA.now.version), (i) => item(i, PROGRESS[i.progress], i.progress));
-    const done = DATA.tickets.filter((t) => t === 'done').length;
-    if (DATA.tickets.length) {
-      const text = `${done} of ${DATA.tickets.length} pieces of work done`;
-      view.querySelector('h2').nextSibling.after(
-        el('div', { className: 'cells', role: 'img', ariaLabel: text }, ...DATA.tickets.map((t) => el('i', { className: t }))),
-        el('p', { className: 'note', textContent: text }));
-    }
-    return [...rightNow(seen), view];
+    const r = DATA.now ?? DATA.released[0];
+    const more = withClips?.media.length;
+    return [
+      hero(), spot('sign'), spot('onSite'),
+      more ? el('section', {}, el('h2', { textContent: `New clips from ${withClips.version}` }), clips(withClips, true)) : null,
+      el('section', {}, el('h2', { textContent: 'In this release' }), r.text ? el('p', { textContent: r.text }) : null,
+        inRelease(r.version).length ? el('ul', {}, inRelease(r.version).map((i) => item(i, DATA.now ? { label: PROGRESS[i.progress], state: i.progress } : {}))) : null),
+      spot('feeds'),
+      el('section', {}, el('h2', { textContent: 'The game' }), el('p', { textContent: DATA.about.pitch })),
+    ];
   },
   planned() {
     const later = inRelease('later');
-    return [
-      ...DATA.planned.map((r) => release(r, inRelease(r.version))),
-      later.length ? el('section', {}, el('h2', { textContent: 'Later' }), el('p', { textContent: 'Good ideas without a release yet.' }), el('ul', {}, ...later.map((i) => item(i)))) : null,
-    ];
+    return [title('planned'), el('div', { className: 'tower small' }, tower(0)),
+      el('div', { className: 'first' }, DATA.planned.map((r) => release(r, 'plan'))),
+      later.length ? el('section', {}, el('h2', { textContent: 'Later' }), el('p', { textContent: 'Good ideas without a release yet.' }), el('ul', {}, later.map((i) => item(i)))) : null];
   },
-  released: () => DATA.released.map((r) => release(r, inRelease(r.version))),
+  released: () => [title('released'), el('div', { className: 'first' }, DATA.released.map((r) => release(r, 'out')))],
   bugs() {
     const bugs = DATA.ideas.filter((i) => i.bug);
     const open = bugs.filter((i) => !isOut(i.release));
     const fixed = bugs.filter((i) => isOut(i.release));
+    const plan = (i) => (i.progress === 'done' ? `Fixed, out with ${i.release}` : i.release === 'later' ? 'Later' : `Fix planned for ${i.release}`);
     return [
-      el('section', {}, el('h2', { textContent: 'Known bugs' }), el('p', { textContent: open.length ? 'We know about these, and they have a place in the plan.' : 'None right now.' }),
-        open.length ? el('ul', {}, ...open.map((i) => i.progress === 'done' ? item(i, `Fixed, out with ${i.release}`, 'done') : item(i, i.release === 'later' ? 'Later' : `Fix planned for ${i.release}`, 'open'))) : null,
+      el('section', {}, el('h2', { className: 'tab', textContent: 'Bugs' }), el('p', { textContent: open.length ? 'We know about these, and they have a place in the plan.' : 'No known bugs right now.' }),
+        open.length ? el('ul', { className: 'drawn' }, open.map((i) => item(i, { label: plan(i), picture: BROKEN }))) : null,
         el('a', { className: 'button', href: `https://github.com/${REPO}/issues/new?template=bug.md`, textContent: 'Report a bug' })),
       reports?.length ? el('section', {}, el('h2', { textContent: 'Reported by players' }),
-        el('ul', {}, ...reports.map((r) => el('li', {}, el('strong', {}, el('a', { href: r.html_url, textContent: r.title })), el('em', { textContent: day(r.created_at.slice(0, 10)) }))))) : null,
-      fixed.length ? el('section', {}, el('h2', { textContent: 'Fixed' }), el('ul', {}, ...fixed.map((i) => item(i, `Fixed in ${i.release}`, 'done')))) : null,
+        el('ul', {}, reports.map((r) => el('li', {}, el('strong', {}, el('a', { href: r.html_url, textContent: r.title })), el('small', { textContent: day(r.created_at.slice(0, 10)) }))))) : null,
+      fixed.length ? el('section', {}, el('h2', { textContent: 'Fixed' }), el('ul', { className: 'drawn' }, fixed.map((i) => item(i, { label: `Fixed in ${i.release}`, picture: BOARDED })))) : null,
     ];
   },
-  about: () => [el('section', {},
-    el('h2', { textContent: 'What you do' }),
-    el('ul', {}, ...DATA.about.points.map(([title, text]) => item({ title, text }))),
-    el('p', { textContent: DATA.about.like }))],
+  about: () => [el('section', {}, el('h2', { className: 'tab', textContent: 'About' }), el('p', { className: 'pitch', textContent: DATA.about.pitch }),
+    el('ul', { className: 'drawn points' }, DATA.about.points.map(([name, text], i) => item({ title: name, text }, { picture: POINTS[i % POINTS.length] })))),
+  el('section', {}, el('p', { textContent: DATA.about.like }))],
 };
 
 function found(query) {
   const words = query.toLowerCase().split(/\s+/);
   const hits = DATA.ideas.filter((i) => words.every((w) => `${i.title} ${i.text}`.toLowerCase().includes(w)));
-  return [el('section', {}, el('h2', { textContent: hits.length ? `${hits.length} found` : 'Nothing found' }),
-    el('p', { textContent: hits.length ? `Ideas and bugs with “${query}”.` : `No idea or bug mentions “${query}”. Try another word.` }),
-    hits.length ? el('ul', {}, ...hits.map((i) => item(i, where(i), isOut(i.release) ? 'done' : ''))) : null)];
+  const group = (name, ideas, label) => ideas.length ? el('section', {}, el('h2', { textContent: name }), el('ul', {}, ideas.map((i) => item(i, { label: label(i), words })))) : null;
+  return [
+    el('section', {}, el('h2', { className: 'tab', textContent: hits.length ? `${hits.length} found` : 'Nothing found' }),
+      hits.length ? null : el('p', { textContent: `No idea or bug mentions “${query}”. Try another word.` })),
+    group('Planned', hits.filter((i) => i.release !== 'later' && !isOut(i.release)), (i) => (i.release === DATA.now?.version ? `Being built for ${i.release}` : `Planned for ${i.release}`)),
+    group('Released', hits.filter((i) => isOut(i.release)), (i) => `Out since ${i.release}`),
+    group('Later', hits.filter((i) => i.release === 'later'), () => ''),
+  ];
 }
 
+/** Draws the page for the address, such as #released or #released/0.8.2. */
 function draw() {
-  const hash = location.hash.slice(1);
+  const [hash, version] = location.hash.slice(1).split('/');
   const tab = Object.hasOwn(TABS, hash) ? hash : 'now';
   const query = search.value.trim();
+  document.body.classList.toggle('home', tab === 'now' && !query);
   document.querySelector('nav').replaceChildren(...Object.entries(TABS).map(([id, name]) => {
     const link = el('a', { href: `#${id}`, textContent: name });
     if (id === tab && !query) link.setAttribute('aria-current', 'page');
-    link.addEventListener('click', () => { search.value = ''; if (id === tab) draw(); });
+    link.addEventListener('click', () => { if (search.value) { search.value = ''; if (id === tab) draw(); } });
     return link;
   }));
-  main.replaceChildren(...(query ? found(query) : views[tab]()).filter(Boolean));
+  const parts = query ? [spot('smallSign'), ...found(query)] : tab === 'now' ? views.now() : [spot('smallSign'), ...views[tab]()];
+  main.className = 'fresh';
+  main.replaceChildren(...parts.filter(Boolean));
+  setTimeout(() => { main.className = ''; }, 1500);
+  return version && !query ? document.getElementById(`v${version}`) : null;
 }
 
-document.getElementById('pitch').textContent = DATA.about.pitch;
+function go() {
+  const target = draw();
+  if (target) target.scrollIntoView(); else scrollTo(0, 0);
+}
+
+document.getElementById('tower').append(...tower(7));
 document.getElementById('updated').textContent = `Updated ${new Date(DATA.updated).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })}`;
-addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });
+document.getElementById('find').addEventListener('click', (e) => {
+  const open = document.body.classList.toggle('searching');
+  e.currentTarget.setAttribute('aria-expanded', open);
+  if (open) search.focus(); else if (search.value) { search.value = ''; draw(); }
+});
+addEventListener('hashchange', () => { search.value = ''; go(); });
 search.addEventListener('input', draw);
-draw();
-
-function ago(seconds) {
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 1) return 'just now';
-  if (minutes < 120) return `${minutes} min ago`;
-  return minutes < 2880 ? `${Math.round(minutes / 60)} hours ago` : `${Math.round(minutes / 1440)} days ago`;
-}
+go();
 
 /** Whether anybody is working, from the issue that the project keeps up to date. */
 function showLive(issue) {
-  const { kind, text, questions, checked, claude = [], workers = [], feed = [], steps = [] } = JSON.parse(issue.body);
-  const age = Date.now() / 1000 - checked;
-  const off = age > 900;
-  const note = off ? `Last sign of life ${ago(age)}. The computer that builds the game is probably off or asleep.`
-    : [questions ? `${questions} ${questions === 1 ? 'question waits' : 'questions wait'} for the developer.` : '', `Checked ${ago(age)}.`].join(' ').trim();
-  const time = (seconds) => new Date(seconds * 1000).toLocaleString(undefined, seconds * 1000 - Date.now() < 864e5 ? { timeStyle: 'short' } : { weekday: 'long', hour: 'numeric', minute: '2-digit' });
-  const usage = claude.map((l) => `${l.left}% of the ${l.label} limit${l.resets ? ` (resets ${time(l.resets)})` : ''}`).join(', ');
-  const live = document.getElementById('live');
-  live.className = off ? '' : kind;
-  live.hidden = false;
-  live.replaceChildren(el('span', {}, `${off ? 'Nobody is at work' : text}. `, el('small', { textContent: note }),
-    usage && !off ? el('small', { textContent: `Claude usage left: ${usage}` }) : null));
-  live_ = { workers: off ? [] : workers, feed, steps };
-  const watching = [...main.querySelectorAll('video')].some((v) => !v.paused);
-  if (!watching && !search.value && ['', '#now'].includes(location.hash)) draw();
+  live = { claude: [], workers: [], feed: [], steps: [], ...JSON.parse(issue.body) };
+  const status = document.getElementById('status');
+  const text = silent() ? 'Nobody is at work' : live.text;
+  if (status.textContent !== text) status.textContent = text; // read out only when it changed
+  paint();
+  seenStep = live.steps[0]?.at ?? 0;
 }
 
 function refresh() {
@@ -269,8 +572,10 @@ function refresh() {
       const isStatus = (i) => i.user.login === REPO.split('/')[0] && i.labels.some((l) => l.name === 'status');
       const status = issues.find(isStatus);
       if (status) showLive(status);
-      const found = issues.filter((i) => !i.pull_request && !isStatus(i));
-      if (JSON.stringify(found) !== JSON.stringify(reports ?? [])) { reports = found; draw(); }
+      const others = issues.filter((i) => !i.pull_request && !isStatus(i));
+      const changed = JSON.stringify(others) !== JSON.stringify(reports ?? []);
+      reports = others;
+      if (changed && location.hash === '#bugs' && !search.value) draw();
     })
     .catch(() => {}); // the page is complete without them
 }
